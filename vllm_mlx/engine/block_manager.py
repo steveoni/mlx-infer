@@ -67,7 +67,14 @@ class BlockManager:
         seq.cached_pages = list(cached_pages)
         import math
         total_pages = math.ceil(seq.prompt_len / self.page_size)
-        for _ in range(total_pages - len(cached_pages)):
+        needed = total_pages - len(cached_pages)
+        
+        if needed > len(self.free_pages):
+            shortage_tokens = (needed - len(self.free_pages)) * self.page_size
+            freed_pages = self.prefix_cache.evict(shortage_tokens)
+            self.free_pages.extend(freed_pages)
+        
+        for _ in range(needed):
             seq.block_table.append(self.free_pages.popleft())
 
     def deallocate(self, seq: Sequence) -> None:
