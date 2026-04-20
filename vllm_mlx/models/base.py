@@ -1,5 +1,3 @@
-"""BaseModel — abstract base class that all model implementations inherit from."""
-
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
